@@ -1,5 +1,7 @@
 # Instalación: Service2Pets
 
+<img src="imagenes/portada.jpg" width="420" alt="Un perro feliz en el pasto, junto a un celular con el mapa de la app">
+
 Hay un manual para cada caso. Los dos se siguen de principio a fin, sin saltar al otro.
 
 | Manual | Para qué | Estado |

@@ -1,5 +1,7 @@
 # Instalar Service2Pets en tu equipo o red local
 
+<img src="imagenes/portada.jpg" width="420" alt="Un perro feliz en el pasto, junto a un celular con el mapa de la app">
+
 Versión 2, 29-12-2026. Para un computador o servidor propio (on premise), con los celulares en el mismo wifi.
 ¿La quieres en internet? Usa el [manual para Google Cloud](instalacion-google-cloud.md).
 

@@ -1,5 +1,7 @@
 # Service2Pets: paseo y cuidado de perros
 
+<img src="docs/manuales/imagenes/portada.jpg" width="420" alt="Un perro feliz en el pasto, junto a un celular con el mapa de la app">
+
 Web para celular donde el dueño de un perro ve en un mapa a los proveedores de paseo y cuidado cercanos, y pide un servicio para ahora o para otro día. React, TypeScript, Node (Fastify), PostgreSQL y Docker.
 
 | Buscar | En camino | Proveedor | Administrador |

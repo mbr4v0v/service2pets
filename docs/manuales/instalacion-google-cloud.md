@@ -1,5 +1,7 @@
 # Instalar Service2Pets en Google Cloud
 
+<img src="imagenes/portada.jpg" width="420" alt="Un perro feliz en el pasto, junto a un celular con el mapa de la app">
+
 Versión 1, 29-12-2026. Para tener la app en internet, con dominio propio y certificado público.
 ¿Solo la quieres en tu red? Usa el [manual local](instalacion-local.md).
 

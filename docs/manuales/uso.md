@@ -1,5 +1,7 @@
 # Manual de uso: Service2Pets
 
+<img src="imagenes/portada.jpg" width="420" alt="Un perro feliz en el pasto, junto a un celular con el mapa de la app">
+
 Versión 2, con pantallas, 28-12-2026. Para quien usa la app: cliente, proveedor y administrador.
 
 **Es una versión de prueba.** Usa solo datos ficticios: el dinero es simulado y los correos llegan a un buzón de prueba.
