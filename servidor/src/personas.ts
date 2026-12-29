@@ -1,4 +1,4 @@
-// A6: entregar o eliminar los datos de una persona. Un solo lugar para ambas cosas: si se agrega una tabla con datos personales, va aquí.
+// Entregar o eliminar los datos de una persona. Un solo lugar para ambas cosas: si se agrega una tabla con datos personales, va aquí.
 import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import type { Consultable } from './bd.ts';

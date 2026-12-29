@@ -1,4 +1,4 @@
--- Llegada (R14): estado "en la puerta", cuándo llegó el proveedor y si canceló sin perjuicio.
+-- Llegada: estado "en la puerta", cuándo llegó el proveedor y si canceló sin perjuicio.
 -- Conserva todos los datos: solo amplía los estados y agrega columnas.
 alter table solicitudes drop constraint solicitudes_estado_check;
 alter table solicitudes add constraint solicitudes_estado_check

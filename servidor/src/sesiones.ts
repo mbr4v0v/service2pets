@@ -71,7 +71,7 @@ export async function cerrarSesion(bd: Consultable, req: FastifyRequest, res: Fa
   if (token) {
     const { rows } = await bd.query<{ usuario_id: string }>('delete from sesiones where token_hash = $1 returning usuario_id', [hash(token)]);
     const usuarioId = rows[0]?.usuario_id;
-    // Al cerrar la última sesión, el proveedor deja de estar disponible y se borra su posición (M4, T9).
+    // Al cerrar la última sesión, el proveedor deja de estar disponible y se borra su posición.
     if (usuarioId && !(await bd.query('select 1 from sesiones where usuario_id = $1 and expira_en > now()', [usuarioId])).rowCount) {
       const { rows: proveedor } = await bd.query<{ id: string }>('select id from proveedores where usuario_id = $1', [usuarioId]);
       if (proveedor[0]) await apagarProveedor(bd, proveedor[0].id, true); // aunque tenga un servicio activo

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { transaccion } from '../bd.ts';
-import { anotarIntento, limpiarIntentos } from '../limiteIntentos.ts';
+import { anotarIntento, anotarRegistro, limpiarIntentos } from '../limiteIntentos.ts';
 import { cifrar, verificar } from '../contrasenas.ts';
 import { ErrorApi } from '../errores.ts';
 import { anularRecuperacion, usarRecuperacion } from '../recuperacion.ts';
@@ -9,10 +9,10 @@ import { abrirSesion, cerrarOtrasSesiones, cerrarSesion, entregarSesion, leerUsu
 import { Validador, normalizarCorreo } from '../validar.ts';
 
 /** Debe coincidir con la fecha que muestra `web/src/paginas/Terminos.tsx`: al cambiar el texto, cambiar las dos. */
-export const VERSION_TERMINOS = '2026-12-28-provisoria';
+export const VERSION_TERMINOS = '2026-12-29-provisoria';
 const CORREO = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
-/** Solo durante la PoC: antes de abrir la app al público el mínimo vuelve a 10, como en el registro. */
+/** El mínimo de 4 es solo para la versión de prueba; en el registro es 10. */
 function leerNueva(v: Validador): string {
   const nueva = v.valor('nueva');
   const largo = typeof nueva === 'string' ? [...nueva].length : 0;
@@ -33,6 +33,7 @@ export function rutasPublicas(app: FastifyInstance, pool: pg.Pool): void {
     if (v.valor('aceptaTerminos') !== true) v.error('aceptaTerminos', 'Debes aceptar los términos para crear la cuenta.');
     v.terminar();
 
+    await anotarRegistro(pool, req.ipCliente);
     const hash = await cifrar(contrasena as string);
     const { token, usuario } = await transaccion(pool, async (c) => {
       const { rows } = await c.query<{ id: string }>(
@@ -53,14 +54,14 @@ export function rutasPublicas(app: FastifyInstance, pool: pg.Pool): void {
     if (typeof contrasena !== 'string' || !contrasena) v.error('contrasena', 'Escribe tu contraseña.');
     v.terminar();
 
-    await anotarIntento(pool, correo);
+    await anotarIntento(pool, correo, req.ipCliente);
 
     const { rows } = await pool.query<{ id: string; hash: string }>(
       'select id, contrasena_hash as hash from usuarios where correo = $1', [correo]);
     if (!await verificar(contrasena as string, rows[0]?.hash) || !rows[0]) {
       throw new ErrorApi(401, 'credenciales_invalidas', 'El correo o la contraseña no son correctos.');
     }
-    await limpiarIntentos(pool, correo);
+    await limpiarIntentos(pool, correo, req.ipCliente);
     entregarSesion(res, await abrirSesion(pool, rows[0].id));
     return { usuario: await leerUsuario(pool, rows[0].id) };
   });
@@ -91,12 +92,12 @@ export function rutasCuenta(app: FastifyInstance, pool: pg.Pool): void {
     v.terminar();
 
     const { correo } = req.usuario;
-    await anotarIntento(pool, correo);
+    await anotarIntento(pool, correo, req.ipCliente);
     const { rows } = await pool.query<{ hash: string }>('select contrasena_hash as hash from usuarios where id = $1', [req.usuario.id]);
     if (!await verificar(actual as string, rows[0]?.hash) || !rows[0]) {
       throw new ErrorApi(409, 'contrasena_incorrecta', 'La contraseña actual no es correcta.');
     }
-    await limpiarIntentos(pool, correo);
+    await limpiarIntentos(pool, correo, req.ipCliente);
     const nuevoHash = await cifrar(nueva);
     await transaccion(pool, async (c) => {
       await c.query('update usuarios set contrasena_hash = $2 where id = $1', [req.usuario.id, nuevoHash]);

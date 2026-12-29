@@ -139,7 +139,7 @@ export async function conBloqueo<T>(pool: pg.Pool, id: string, fn: (c: pg.PoolCl
     }
     return { valor: await fn(c, actual) };
   });
-  // Informar un problema sobre algo que nunca se confirmó es simplemente un estado que no corresponde (D8).
+  // Informar un problema sobre algo que nunca se confirmó es simplemente un estado que no corresponde.
   if (resultado === 'no_realizado') throw estadoInvalido();
   if (resultado === 'vencida') throw vencidaEsInvalida ? estadoInvalido('Solo puedes informar un problema de un servicio que ya fue aceptado.') : solicitudVencida();
   return resultado.valor;
@@ -163,7 +163,7 @@ interface Cambio {
 export async function cambiarEstado(bd: Consultable, id: string, estado: EstadoSolicitud, por: Autor, cambio: Cambio = {}): Promise<void> {
   if ('totalCount' in bd) throw new Error('cambiarEstado debe llamarse dentro de una transacción.');
   const final = esFinal(estado);
-  // Pago (R9, R10): se retiene al aceptar y se cierra al terminar o cancelar. El costo se calcula con el estado de antes del cambio.
+  // Pago: se retiene al aceptar y se cierra al terminar o cancelar. El costo se calcula con el estado de antes del cambio.
   let conCosto: boolean | null = null;
   if (estado === 'confirmada') {
     await crearPago(bd, id);
@@ -202,7 +202,7 @@ export async function cambiarEstado(bd: Consultable, id: string, estado: EstadoS
   }
 }
 
-/** Aviso por correo (T6) del cambio recién hecho; el pago ya está cerrado, así que sus montos son los definitivos. */
+/** Aviso por correo del cambio recién hecho; el pago ya está cerrado, así que sus montos son los definitivos. */
 async function avisarCambio(bd: Consultable, id: string, estado: EstadoSolicitud, por: Autor): Promise<void> {
   if (estado === 'confirmada') {
     await encolarAviso(bd, id, 'respuesta', ['dueno'], 'aceptaron tu solicitud', 'El proveedor aceptó tu solicitud.');
@@ -263,7 +263,7 @@ function montos(f: FilaSolicitud) {
   return { comision: cerrado ? f.pagoComision! : f.comision, pagoProveedor: cerrado ? f.pagoRecibe! : f.pagoProveedor };
 }
 
-/** Lo que ve el dueño. La posición exacta del proveedor solo sale en `en_camino`, `en_puerta` y `en_curso` (M8). */
+/** Lo que ve el dueño. La posición exacta del proveedor solo sale en `en_camino`, `en_puerta` y `en_curso`. */
 export function vistaDueno(f: FilaSolicitud) {
   const activo = esActivo(f.estado);
   const sigue = (f.estado === 'en_camino' || f.estado === 'en_puerta' || f.estado === 'en_curso') && f.posLat !== null && f.posLng !== null
@@ -275,7 +275,7 @@ export function vistaDueno(f: FilaSolicitud) {
       distanciaKm: sigue ? redondearKm(distanciaKm({ lat: f.posLat!, lng: f.posLng! }, { lat: f.lat, lng: f.lng })) : null,
     }
     : null;
-  // R13: solo mientras viene y con posición vigente.
+  // Solo mientras viene y con posición vigente.
   const etaMin = f.estado === 'en_camino' && sigue && f.lat !== null && f.lng !== null
     ? minutosAPie(distanciaKm({ lat: f.posLat!, lng: f.posLng! }, { lat: f.lat, lng: f.lng })) : null;
   return {
@@ -296,14 +296,14 @@ export function vistaDueno(f: FilaSolicitud) {
   };
 }
 
-/** Lo que ve el proveedor: punto aproximado antes de aceptar y datos exactos solo mientras el servicio está activo (S4, M8, C7). */
+/** Lo que ve el proveedor: punto aproximado antes de aceptar y datos exactos solo mientras el servicio está activo. */
 export function vistaProveedor(f: FilaSolicitud) {
   const activo = esActivo(f.estado);
   const final = esFinal(f.estado);
   const c = f.copiaPerro;
   const conPosicion = f.posLat !== null && f.posLng !== null && f.posHaceSeg !== null && f.posHaceSeg <= SEG_POSICION;
   const direccion = f.lat !== null && f.lng !== null ? { lat: f.lat, lng: f.lng } : null;
-  // M3: un agendado solicitado o confirmado mide la distancia desde su zona base, no desde su posición.
+  // Un agendado solicitado o confirmado mide la distancia desde su zona base, no desde su posición.
   const zona = f.zonaBaseId ? zonaPorId(f.zonaBaseId) : undefined;
   const desdeBase = f.modalidad === 'agendado' && (f.estado === 'solicitada' || f.estado === 'confirmada');
 
@@ -357,7 +357,7 @@ export function vistaAdmin(f: FilaSolicitud) {
       ? { estado: f.pagoEstado, total: f.pagoTotal, cobrado: f.pagoCobrado, devuelto: f.pagoDevuelto, comision: f.pagoComision, recibe: f.pagoRecibe }
       : null,
     canceladaPor: f.canceladaPor,
-    // R7: si el proveedor cancela, al administrador le aparece destacado; también un agendado no realizado.
+    // Si el proveedor cancela, al administrador le aparece destacado; también un agendado no realizado.
     destacado: (f.canceladaPor === 'proveedor' && !f.sinPerjuicio) || f.motivo === 'no_realizado',
     sinPerjuicio: f.sinPerjuicio,
     emergencia: f.emergencia,

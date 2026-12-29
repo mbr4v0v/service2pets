@@ -171,7 +171,7 @@ export function FormularioReporte({ ruta, etiqueta, ayuda, boton, aviso, alEnvia
   );
 }
 
-/** T6: abre WhatsApp con la otra persona y el mensaje ya escrito. La API solo entrega el teléfono con el servicio confirmado. */
+/** Abre WhatsApp con la otra persona y el mensaje ya escrito. La API solo entrega el teléfono con el servicio confirmado. */
 export function BotonWhatsapp({ s, perro }: {
   s: { contactoWhatsapp: string | null; servicio: TipoServicio; inicio: string | null; creadaEn: string }; perro: string;
 }) {

@@ -22,7 +22,7 @@ function leerHora(v: Validador, campo: string): number | null {
   return min;
 }
 
-/** C3: horario semanal y bloqueos del proveedor, en hora de Chile. Los bloqueos solo los ve el propio proveedor. */
+/** Horario semanal y bloqueos del proveedor, en hora de Chile. Los bloqueos solo los ve el propio proveedor. */
 export function rutasHorario(app: FastifyInstance, pool: pg.Pool): void {
   /** El proveedor de la sesión, bloqueado si `bloquear`. Sin postulación o suspendido, 409. Con `vacio`, sin postulación no es error. */
   async function proveedorDe(bd: Consultable, usuarioId: string, bloquear: boolean, vacio = false): Promise<string | null> {

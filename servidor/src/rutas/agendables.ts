@@ -89,13 +89,13 @@ export async function buscarAgendables(
       distanciaKm: redondearKm(km), lat: zona.lat, lng: zona.lng, zonaBase: zona.nombre,
     });
   }
-  // R12: nota pública y orden combinado de nota y cercanía.
+  // Nota pública y orden combinado de nota y cercanía.
   const notas = await cargarNotas(bd, visibles.map((v) => v.id));
   for (const v of visibles) Object.assign(v, notaDe(notas, v.id));
   return ordenarPorPuntaje(visibles, ajustes.radioKm);
 }
 
-/** M6, D4, R3 y R5: búsqueda de proveedores para otro día y su ficha pública. */
+/** Búsqueda de proveedores para otro día y su ficha pública. */
 export function rutasAgendables(app: FastifyInstance, pool: pg.Pool): void {
   app.post('/api/agendables/buscar', async (req) => {
     const v = new Validador(req.body);

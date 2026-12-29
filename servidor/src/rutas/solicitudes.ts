@@ -44,7 +44,7 @@ const tamanoDe = (pesoKg: number) => (pesoKg <= 10 ? 'pequeno' : pesoKg <= 25 ? 
 export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
   const vista = (f: FilaSolicitud, rol: Rol) => (rol === 'dueno' ? vistaDueno(f) : vistaProveedor(f));
 
-  // ---------- Autorización veterinaria (S6) ----------
+  // ---------- Autorización veterinaria ----------
 
   const autorizacion = async (usuarioId: string) => {
     const { rows } = await pool.query<{ montoMaximo: number; autorizadaEn: Date }>(
@@ -65,7 +65,7 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
     return autorizacion(req.usuario.id);
   });
 
-  // ---------- Solicitar (D4, D6, R5, R8) ----------
+  // ---------- Solicitar ----------
 
   app.post('/api/solicitudes', async (req, res) => {
     const v = new Validador(req.body);
@@ -119,7 +119,7 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
     if (direccion.lat === null || direccion.lng === null) {
       throw new ErrorApi(409, 'direccion_vencida', 'Las coordenadas de esta dirección caducaron. Vuelve a ubicarla.');
     }
-    // G4: las coordenadas de Google no pueden cumplir 30 días antes de que termine el servicio.
+    // Las coordenadas de Google no pueden cumplir 30 días antes de que termine el servicio.
     if (hueco && direccion.origen === 'google') {
       const { rows } = await pool.query<{ vencera: boolean }>(
         `select (coordenadas_en + interval '30 days') < $2::timestamptz as vencera from direcciones where id = $1`,
@@ -251,7 +251,7 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
     return enviarFoto(res, rows[0]?.id ?? null);
   });
 
-  // Solo el proveedor y solo con servicio activo (S4): después, la foto del perro deja de estar a su alcance.
+  // Solo el proveedor y solo con servicio activo: después, la foto del perro deja de estar a su alcance.
   app.get<{ Params: { id: string } }>('/api/solicitudes/:id/foto-perro', async (req, res) => {
     const { fila, rol } = await participante(req.params.id, req.usuario.id);
     if (rol !== 'proveedor' || !esActivo(fila.estado) || !fila.perroId) throw noEncontrado();
@@ -285,7 +285,7 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
     if (accion === 'aceptar' || accion === 'en-camino' || accion === 'llegar' || accion === 'iniciar') return datos;
     const v = new Validador(accion === 'cancelar' || accion === 'rechazar' ? cuerpo ?? {} : cuerpo);
     if (accion === 'cancelar' || accion === 'rechazar') datos.motivo = v.textoOpcional('motivo', 300);
-    // R6: el monto que la persona vio antes de cancelar (entero); si cambió, no se cancela.
+    // El monto que la persona vio antes de cancelar (entero); si cambió, no se cancela.
     if (accion === 'cancelar' && v.valor('costoVisto') !== undefined && v.valor('costoVisto') !== null) datos.costoVisto = v.numero('costoVisto', 0, 100_000_000, true);
     if (accion === 'calificar') datos.estrellas = v.numero('estrellas', 1, 5, true);
     if (accion === 'terminar') {
@@ -344,7 +344,7 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
         if (inmediato && await ocupadoAhora(c, f.proveedorId, f.id)) {
           throw new ErrorApi(409, 'proveedor_ocupado', 'Ya tienes un servicio en curso: termínalo antes de aceptar otro.');
         }
-        // R4: se vuelve a comprobar el choque con sus compromisos y, si es agendado, con sus bloqueos.
+        // Se vuelve a comprobar el choque con sus compromisos y, si es agendado, con sus bloqueos.
         if (await hayChoque(c, f.proveedorId, intervalo, f.id) || (!inmediato && await hayBloqueo(c, f.proveedorId, intervalo))) {
           throw new ErrorApi(409, 'proveedor_ocupado', 'Este servicio choca con otro que ya tienes o con un bloqueo de tu horario.');
         }
@@ -378,7 +378,7 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
         await comprobarLlegada(c, f);
         await cambiarEstado(c, f.id, 'en_puerta', 'proveedor');
         return {};
-      // R14: el servicio comienza cuando el dueño recibe al proveedor en la puerta.
+      // El servicio comienza cuando el dueño recibe al proveedor en la puerta.
       case 'iniciar':
         desde('en_puerta');
         await cambiarEstado(c, f.id, 'en_curso', 'dueno');
@@ -390,12 +390,12 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
         return {};
       case 'cancelar': {
         desde(...(rol === 'dueno' ? (['solicitada', 'confirmada', 'en_camino', 'en_puerta'] as const) : (['confirmada', 'en_camino', 'en_puerta'] as const)));
-        // R14 y S1: en la puerta, el proveedor cancela sin perjuicio si es el primer encuentro o si ya esperó 10 minutos.
+        // En la puerta, el proveedor cancela sin perjuicio si es el primer encuentro o si ya esperó 10 minutos.
         const espero = rol === 'proveedor' && f.estado === 'en_puerta' && f.esperaPuertaSeg === 0;
         const sinPerjuicio = espero || (rol === 'proveedor' && f.estado === 'en_puerta' && f.primerEncuentro);
         // Sin motivo propio tras la espera, es porque nadie abrió, y se cobra el 50 %. Con otro motivo se devuelve todo.
         const noRespondio = espero && datos.motivo === null;
-        // R6: el costo sale de un único cálculo; si no coincide con lo que la persona vio, no se cancela.
+        // El costo sale de un único cálculo; si no coincide con lo que la persona vio, no se cancela.
         if (datos.costoVisto !== null && datos.costoVisto !== cobroCancelacion(f, rol, noRespondio)) {
           throw new ErrorApi(409, 'costo_cambio', 'El costo de cancelar cambió. Revisa el nuevo monto y confirma de nuevo.');
         }
@@ -404,7 +404,7 @@ export function rutasSolicitudes(app: FastifyInstance, pool: pg.Pool): void {
         await liberarProveedor(c, f.proveedorId);
         return {};
       }
-      // D9 y R11: una sola calificación por servicio terminado; si dos llegan a la vez, la base deja pasar una.
+      // Una sola calificación por servicio terminado; si dos llegan a la vez, la base deja pasar una.
       case 'calificar': {
         desde('terminada');
         const { rowCount } = await c.query(

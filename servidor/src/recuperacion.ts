@@ -41,7 +41,7 @@ export async function usarRecuperacion(pool: pg.Pool, token: string, nueva: stri
     const { rows: [u] } = await c.query<{ correo: string }>('update usuarios set contrasena_hash = $2 where id = $1 returning correo', [id, nuevoHash]);
     await c.query('delete from sesiones where usuario_id = $1', [id]);
     await limpiarIntentos(c, u!.correo);
-    // Sin sesiones, el proveedor deja de estar disponible y se borra su posición (M4, T9).
+    // Sin sesiones, el proveedor deja de estar disponible y se borra su posición.
     const { rows: [p] } = await c.query<{ id: string }>('select id from proveedores where usuario_id = $1', [id]);
     if (p) await apagarProveedor(c, p.id, true);
   });

@@ -1,4 +1,4 @@
-// Servicios agendados: horas de Chile, intervalos de compromiso, choques (R4), horario y bloqueos (C3).
+// Servicios agendados: horas de Chile, intervalos de compromiso, choques, horario y bloqueos.
 import type { Consultable } from './bd.ts';
 import { validacion } from './errores.ts';
 import { SQL_ACTIVOS, sqlEnServicio } from './estados.ts';
@@ -6,7 +6,7 @@ import { SQL_ACTIVOS, sqlEnServicio } from './estados.ts';
 export const ZONA_HORARIA = 'America/Santiago';
 export const MIN_TRASLADO = 30;
 const MS_MIN = 60_000;
-/** Un agendado exige al menos 12 horas de anticipación y se agenda hasta 14 días adelante (R3). */
+/** Un agendado exige al menos 12 horas de anticipación y se agenda hasta 14 días adelante. */
 export const SEG_ANTICIPACION = 12 * 3600;
 export const SEG_MAXIMO = 14 * 24 * 3600;
 /** El proveedor puede salir desde 60 minutos antes de `inicio`. */
@@ -25,7 +25,7 @@ export const SQL_COMP_FIN = (a: string) =>
   `coalesce(case when ${sqlEnServicio(a)} then greatest(${a}.fin, ahora()) else ${a}.fin end, ` +
   `ahora() + make_interval(mins => ${MIN_TRASLADO} + ${SQL_DURACION(a)}))`;
 
-/** Condición de choque (R4) de la solicitud `a` con el intervalo `[$ini, $fin]`; el margen de traslado es de 30 minutos. */
+/** Condición de choque de la solicitud `a` con el intervalo `[$ini, $fin]`; el margen de traslado es de 30 minutos. */
 export const SQL_CHOCA = (a: string, ini: string, fin: string) =>
   `${SQL_COMP_INICIO(a)} < ${fin}::timestamptz + interval '${MIN_TRASLADO} minutes' and ${ini}::timestamptz < ${SQL_COMP_FIN(a)} + interval '${MIN_TRASLADO} minutes'`;
 
@@ -103,7 +103,7 @@ export async function cargarCompromisos(bd: Consultable, ids: string[]): Promise
   return mapa;
 }
 
-/** R4: dos intervalos chocan si cada uno empieza antes de que el otro termine más 30 minutos. Justo 30 minutos no choca. */
+/** Dos intervalos chocan si cada uno empieza antes de que el otro termine más 30 minutos. Justo 30 minutos no choca. */
 export const chocan = (a: Intervalo, b: Intervalo) =>
   a.inicio.getTime() < b.fin.getTime() + MIN_TRASLADO * MS_MIN && b.inicio.getTime() < a.fin.getTime() + MIN_TRASLADO * MS_MIN;
 

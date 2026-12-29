@@ -1,9 +1,9 @@
-// Estados de una solicitud (R1). Sin importaciones: lo usan la disponibilidad, la limpieza y las rutas.
+// Estados de una solicitud. Sin importaciones: lo usan la disponibilidad, la limpieza y las rutas.
 export const ESTADOS_SOLICITUD = ['solicitada', 'confirmada', 'en_camino', 'en_puerta', 'en_curso', 'terminada', 'rechazada', 'vencida', 'cancelada'] as const;
 export type EstadoSolicitud = (typeof ESTADOS_SOLICITUD)[number];
 
 /**
- * Activo: se ven los datos exactos (S4, M8). No significa que el proveedor esté ocupado ahora:
+ * Activo: se ven los datos exactos. No significa que el proveedor esté ocupado ahora:
  * un agendado confirmado para otro día es activo, pero no está "en servicio ahora" (ver `enServicioAhora`).
  */
 export const ACTIVOS: readonly EstadoSolicitud[] = ['confirmada', 'en_camino', 'en_puerta', 'en_curso'];
@@ -25,11 +25,11 @@ export const SQL_FINALES = sql(FINALES);
 export const sqlEnServicio = (a: string) =>
   `(${a}.estado in ('en_camino', 'en_puerta', 'en_curso') or (${a}.estado = 'confirmada' and ${a}.modalidad = 'inmediato'))`;
 
-/** La solicitud inmediata vence a los 5 minutos; la agendada, a las 4 horas o al llegar su inicio (R2). */
+/** La solicitud inmediata vence a los 5 minutos; la agendada, a las 4 horas o al llegar su inicio. */
 export const MINUTOS_VENCIMIENTO = 5;
 export const HORAS_VENCIMIENTO_AGENDADO = 4;
 
-/** Si el dueño no responde en la puerta en este plazo, el proveedor puede cancelar sin perjuicio (R14). */
+/** Si el dueño no responde en la puerta en este plazo, el proveedor puede cancelar sin perjuicio. */
 export const SEG_ESPERA_PUERTA = 600;
 
 /** Con esta ficha se queda el proveedor al terminar: sin peso, salud, veterinario ni contacto de emergencia. */

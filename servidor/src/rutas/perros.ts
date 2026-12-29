@@ -59,6 +59,8 @@ async function validarFicha(cuerpo: unknown, pool: pg.Pool, usuarioId: string): 
   return ficha;
 }
 
+const MAX_PERROS = 10;
+
 export function rutasPerros(app: FastifyInstance, pool: pg.Pool): void {
   type ConId = { Params: { id: string } };
 
@@ -76,10 +78,17 @@ export function rutasPerros(app: FastifyInstance, pool: pg.Pool): void {
 
   app.post('/api/perros', async (req, res) => {
     const ficha = await validarFicha(req.body, pool, req.usuario.id);
-    const { rows } = await pool.query(
-      `insert into perros (usuario_id, ${NOMBRES}) values ($1, ${marcadores(2)}) returning ${SELECCION}`,
-      [req.usuario.id, ...CAMPOS.map((c) => ficha[c])]);
-    return res.code(201).send({ perro: rows[0] });
+    const perro = await transaccion(pool, async (c) => {
+      // La cuenta se bloquea: dos fichas a la vez no pasan el máximo.
+      await c.query('select 1 from usuarios where id = $1 for no key update', [req.usuario.id]);
+      const { rows: [cuenta] } = await c.query<{ n: number }>('select count(*)::int as n from perros where usuario_id = $1', [req.usuario.id]);
+      if (cuenta!.n >= MAX_PERROS) throw new ErrorApi(409, 'limite_perros', `Puedes tener hasta ${MAX_PERROS} perros. Elimina uno para agregar otro.`);
+      const { rows } = await c.query(
+        `insert into perros (usuario_id, ${NOMBRES}) values ($1, ${marcadores(2)}) returning ${SELECCION}`,
+        [req.usuario.id, ...CAMPOS.map((k) => ficha[k])]);
+      return rows[0];
+    });
+    return res.code(201).send({ perro });
   });
 
   app.get<ConId>('/api/perros/:id', async (req) => ({ perro: await buscar(req.params.id, req.usuario.id) }));

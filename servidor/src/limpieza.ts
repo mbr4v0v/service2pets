@@ -8,7 +8,7 @@ import { vencerSolicitudes } from './solicitudes.ts';
 const CADA_MS = 60_000;
 
 /**
- * Limpieza periódica: posiciones de más de 5 minutos (T9), coordenadas de Google de más de 30 días (G4)
+ * Limpieza periódica: posiciones de más de 5 minutos, coordenadas de Google de más de 30 días
  * fotos sin uso subidas hace más de 24 horas, solicitudes que ya vencieron y agendados no realizados (con `ahora()`). No cambia "disponible".
  * Las fotos finales de un servicio cuentan como usadas: nunca se borran aquí.
  * También anota los recordatorios y envía los correos pendientes (solo si recibe la configuración de correo).
@@ -28,6 +28,8 @@ export async function limpiar(pool: pg.Pool, correo: ConfigCorreo | null = null)
   // Red de seguridad: ninguna solicitud terminada conserva coordenadas.
   await pool.query(
     `update solicitudes set lat = null, lng = null where lat is not null and estado in ('terminada', 'rechazada', 'vencida', 'cancelada')`);
+  await pool.query(`delete from intentos_acceso where momento < now() - interval '15 minutes'`);
+  await pool.query(`delete from intentos_registro where momento < now() - interval '1 day'`);
   await pool.query(`delete from conexiones where creada_en < now() - interval '30 days'`);
   // Al final: un servidor de correo lento no atrasa lo demás.
   await enviarCorreos(pool, correo);

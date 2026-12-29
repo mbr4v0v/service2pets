@@ -1,4 +1,4 @@
--- Parte 2, agendar: modalidad e intervalo de cada solicitud, horario y bloqueos del proveedor, y el reloj `ahora()`.
+-- Agendar: modalidad e intervalo de cada solicitud, horario y bloqueos del proveedor, y el reloj `ahora()`.
 -- Conserva todos los datos: solo agrega y amplía restricciones.
 
 -- Reloj: devuelve la hora actual.
@@ -46,7 +46,7 @@ alter table solicitudes alter column actualizada_en set default ahora();
 alter table solicitud_historial alter column en set default ahora();
 alter table reportes alter column creado_en set default ahora();
 
--- C3: horario semanal (hora de Chile). Minutos desde las 00:00; `hasta` admite 1440 ("24:00").
+-- Horario semanal (hora de Chile). Minutos desde las 00:00; `hasta` admite 1440 ("24:00").
 create table proveedor_horario (
   proveedor_id uuid not null references proveedores on delete cascade,
   dia smallint not null check (dia between 1 and 7),
@@ -56,7 +56,7 @@ create table proveedor_horario (
   check (desde < hasta)
 );
 
--- C3: bloqueos de días u horas. Solo los ve el proveedor.
+-- Bloqueos de días u horas. Solo los ve el proveedor.
 create table proveedor_bloqueos (
   id uuid primary key default gen_random_uuid(),
   proveedor_id uuid not null references proveedores on delete cascade,

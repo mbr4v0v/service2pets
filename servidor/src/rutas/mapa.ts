@@ -4,7 +4,7 @@ import { leerAjustes } from '../ajustes.ts';
 import type { Opciones } from '../configuracion.ts';
 import { centroDe } from '../disponibilidad.ts';
 
-/** G2 y G7: con clave en .env, modo google; sin ella, un mapa simulado propio y ninguna llamada a Google. */
+/** Con clave en .env, modo google; sin ella, un mapa simulado propio y ninguna llamada a Google. */
 export function rutasMapa(app: FastifyInstance, pool: pg.Pool, google: Opciones['google'], buscaDirecciones: boolean): void {
   app.get('/api/mapa/configuracion', async () => {
     const ajustes = await leerAjustes(pool);

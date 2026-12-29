@@ -145,7 +145,7 @@ function Panel({ config, zonas, iniciales }: { config: ConfigMapa; zonas: Zona[]
   })), [datos, seleccion]);
 
   const elegirProveedor = useCallback((id: string) => setSeleccion((actual) => (actual === id ? null : id)), []);
-  // R13: el proveedor que viene en camino o está en la puerta también se ve aquí.
+  // El proveedor que viene en camino o está en la puerta también se ve aquí.
   const { dueno } = useSolicitudes();
   const viene = dueno?.find((s) => (s.estado === 'en_camino' || s.estado === 'en_puerta') && s.posicionProveedor) ?? null;
   useEffect(() => {

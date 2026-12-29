@@ -38,6 +38,9 @@ poner() { # variable, valor
 }
 
 if [ -e .env ]; then
+  if [ -n "$dominio" ] && ! { grep -q '^COMPOSE_FILE=.*compose\.nube\.yaml' .env && grep -qx "HTTPS_HOST=\"\{0,1\}$dominio\"\{0,1\}" .env; }; then
+    falla "ya existe .env y no es de una instalación en la nube para $dominio. En .env deja HTTPS_HOST=$dominio y agrega COMPOSE_FILE=compose.yaml:compose.nube.yaml, y repite"
+  fi
   echo "Ya existe .env: uso esa configuración, sin cambiarla."
 else
   if [ -n "$dominio" ]; then host="$dominio"; else
@@ -57,6 +60,8 @@ else
   mv "$nuevo" .env
   echo "Configuración creada en .env, con contraseñas nuevas."
 fi
+
+! grep -q '^[^#]*="\{0,1\}\*\*\*' .env || falla "en .env todavía hay valores ***. Cámbialos por contraseñas propias: openssl rand -hex 24"
 
 valor() { sed -n "s/^$1=//p" .env | tail -1 | sed 's/^"\(.*\)"$/\1/'; }
 

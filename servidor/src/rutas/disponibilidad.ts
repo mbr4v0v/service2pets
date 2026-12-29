@@ -7,7 +7,7 @@ import { sqlEnServicio } from '../estados.ts';
 import { ErrorApi } from '../errores.ts';
 import { Validador } from '../validar.ts';
 
-/** M4 y M5: "Disponible" y la última posición del proveedor. La posición exacta nunca se devuelve. En servicio ahora se acepta aunque no esté disponible. */
+/** "Disponible" y la última posición del proveedor. La posición exacta nunca se devuelve. En servicio ahora se acepta aunque no esté disponible. */
 export function rutasDisponibilidad(app: FastifyInstance, pool: pg.Pool): void {
   const estado = async (usuarioId: string) => leerDisponibilidad(pool, usuarioId, await leerAjustes(pool));
 

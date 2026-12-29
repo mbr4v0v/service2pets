@@ -2,7 +2,7 @@
 
 <img src="imagenes/portada.jpg" width="420" alt="Un perro feliz en el pasto, junto a un celular con el mapa de la app">
 
-Versión 2, 29-12-2026. Para un computador o servidor propio (on premise), con los celulares en el mismo wifi.
+Versión 3, 29-12-2026. Para un computador o servidor propio (on premise), con los celulares en el mismo wifi.
 ¿La quieres en internet? Usa el [manual para Google Cloud](instalacion-google-cloud.md).
 
 - [1. Qué necesitas](#1-qué-necesitas)
@@ -83,7 +83,7 @@ cp .env.example .env
 chmod 600 .env
 ```
 
-Abre `.env` y cambia cada `***`. Para inventar una contraseña: `openssl rand -hex 24`.
+Abre `.env` y cambia **cada** `***`: están a la vista en internet y no sirven como contraseña. Para inventar una contraseña: `openssl rand -hex 24`.
 
 | Valor | Qué poner |
 |---|---|
@@ -103,7 +103,7 @@ docker compose run --rm --no-deps --env-from-file .env app node servidor/src/cre
 
 | Dirección | Para qué |
 |---|---|
-| `http://localhost:8080` | Usarla en el mismo equipo |
+| `http://localhost:8080` | Usarla en el mismo equipo. Desde otros no abre: va sin cifrar |
 | `https://IP-DE-TU-EQUIPO:8443` | Usarla en los celulares |
 | `https://IP-DE-TU-EQUIPO:8025` | Ver los correos de prueba. Usuario y contraseña: `CORREO_BUZON_...` en `.env` |
 
@@ -129,6 +129,8 @@ El resto está en el [manual de uso](uso.md).
 
 El celular solo comparte la ubicación en una página segura. Por eso hay que instalar el certificado de tu app, una vez por celular.
 
+**Úsalo solo en celulares de prueba y quítalo al terminar.** Mientras esté instalado, ese celular confía en todo lo que firme tu equipo: si alguien robara la clave que está guardada en él, podría hacerse pasar por otros sitios, como el de un banco.
+
 1. En el equipo, copia el certificado:
    ```bash
    docker compose cp https:/data/caddy/pki/authorities/local/root.crt ./caddy-raiz.crt
@@ -142,7 +144,7 @@ El celular solo comparte la ubicación en una página segura. Por eso hay que in
 
 Si usas un firewall en el equipo, permite los puertos 8443 y 8025 desde tu red. No abras estos puertos hacia internet en tu router.
 
-Cuando termines de probar, puedes quitar el certificado del celular en el mismo menú.
+**Al terminar de probar, quita el certificado de cada celular** en el mismo menú.
 
 ## 6. Google Maps (opcional)
 
@@ -164,7 +166,8 @@ Los comandos se ejecutan dentro de la carpeta de la app.
 | Apagar, sin perder datos | `docker compose down` |
 | Encender | `docker compose up -d` |
 | Ver fallas | `docker compose logs --tail 50 app` |
-| Actualizar | `git pull` y luego `docker compose up -d --build --wait` |
+| Actualizar | Descargar lo nuevo con `git pull` y luego, en orden: `docker compose pull --ignore-buildable`, `docker compose build --pull` y `docker compose up -d --wait`. Así se renuevan también la base, Caddy, el buzón y Node |
+| Mantenerla al día | Repetir **Actualizar** una vez al mes, aunque la app no haya cambiado |
 | Cambiar la contraseña del administrador | Cambiarla en `.env` y ejecutar `./instalar.sh` |
 
 Tras un reinicio del equipo, la app se enciende sola.

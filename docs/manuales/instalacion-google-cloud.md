@@ -2,7 +2,7 @@
 
 <img src="imagenes/portada.jpg" width="420" alt="Un perro feliz en el pasto, junto a un celular con el mapa de la app">
 
-Versión 1, 29-12-2026. Para tener la app en internet, con dominio propio y certificado público.
+Versión 2, 29-12-2026. Para tener la app en internet, con dominio propio y certificado público.
 ¿Solo la quieres en tu red? Usa el [manual local](instalacion-local.md).
 
 **Estado:** los comandos se revisaron con la documentación de Google y Docker del 29-12-2026, y el instalador se probó en un equipo local. **Aún no se ha hecho completo en un servidor real de Google.**
@@ -32,14 +32,14 @@ Versión 1, 29-12-2026. Para tener la app en internet, con dominio propio y cert
 
 ## 1. Antes de abrirla al público
 
-La app es una prueba de concepto. Tenerla en la nube no la deja lista para clientes reales. Falta:
+**Úsala solo con gente conocida y datos ficticios.** Es una versión de prueba y no está lista para clientes reales:
 
-- [ ] Exigir 10 caracteres también al cambiar o recuperar la contraseña. Hoy acepta 4, y es un cambio en el código.
-- [ ] Un correo real, punto 11.
-- [ ] Copias de seguridad de los datos.
-- [ ] Revisión legal y contable, y seguro. El pago es simulado.
+- El pago es simulado.
+- Al cambiar o recuperar una contraseña se aceptan solo 4 caracteres. Elige una larga, sobre todo la del administrador.
+- Los avisos por correo no salen a internet si no configuras un servicio, punto 11.
+- Los términos son provisorios: no los ha revisado un abogado.
 
-**Cualquiera que tenga la dirección puede crear una cuenta.** Mientras tanto, compártela solo con quienes la prueban.
+**Cualquiera que tenga la dirección puede crear una cuenta.** Hay un máximo por conexión, pero no se comprueba quién es. Compártela solo con quienes la prueban.
 
 ## 2. Qué necesitas
 
@@ -231,7 +231,9 @@ Entra al servidor como en el punto 6 y ve a la carpeta: `cd service2pets`.
 | Apagar la app, sin perder datos | `docker compose down` |
 | Encender | `docker compose up -d` |
 | Ver fallas | `docker compose logs --tail 50 app` |
-| Actualizar la app | `git pull` y luego `docker compose up -d --build --wait` |
+| Actualizar | Descargar lo nuevo con `git pull` y luego, en orden: `docker compose pull --ignore-buildable`, `docker compose build --pull` y `docker compose up -d --wait`. Así se renuevan también la base, Caddy, el buzón y Node |
+| Mantenerla al día | Repetir **Actualizar** una vez al mes, aunque la app no haya cambiado |
+| Ver el espacio del disco | `df -h /` |
 | Actualizar Ubuntu | `sudo apt update && sudo apt upgrade -y` |
 | Cambiar la contraseña del administrador | Cambiarla en `.env` y ejecutar `./instalar.sh` |
 

@@ -7,7 +7,7 @@ import { crearRecuperacion } from '../recuperacion.ts';
 import { vencerSolicitudes } from '../solicitudes.ts';
 import { Validador, esId, normalizarCorreo } from '../validar.ts';
 
-/** A6: entregar o eliminar los datos de una persona. Se registra dentro del plugin que ya exige administrador. */
+/** Entregar o eliminar los datos de una persona. Se registra dentro del plugin que ya exige administrador. */
 export function rutasAdminPersonas(app: FastifyInstance, pool: pg.Pool): void {
   // Con POST, el nombre o correo que se busca no queda en la URL ni en los registros.
   app.post('/api/admin/personas/buscar', async (req) => {

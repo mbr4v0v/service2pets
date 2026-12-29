@@ -1,4 +1,4 @@
--- T6: cola de avisos por correo. Cada aviso se anota en la misma transacción que el cambio que lo causa.
+-- Cola de avisos por correo. Cada aviso se anota en la misma transacción que el cambio que lo causa.
 create table correos (
   id bigint generated always as identity primary key,
   usuario_id uuid not null references usuarios on delete cascade,

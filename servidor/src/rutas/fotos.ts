@@ -2,10 +2,13 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { IncomingMessage } from 'node:http';
 import type pg from 'pg';
 import { ErrorApi, noEncontrado } from '../errores.ts';
-import type { Consultable } from '../bd.ts';
+import { transaccion, type Consultable } from '../bd.ts';
 import { Validador, esId } from '../validar.ts';
 
 const MAX_BYTES = 5 * 1024 * 1024;
+// Por cuenta, para que nadie llene el disco. Las que no se usan se borran a las 24 horas.
+const MAX_SIN_USO = 10;
+const MAX_POR_HORA = 60;
 
 function tipoReal(b: Buffer): string | undefined {
   const texto = (desde: number, hasta: number) => b.toString('latin1', desde, hasta);
@@ -60,9 +63,23 @@ export async function rutasFotos(app: FastifyInstance, { pool }: { pool: pg.Pool
     if (!Buffer.isBuffer(datos) || !declarado || tipoReal(datos) !== declarado) {
       throw new ErrorApi(400, 'foto_invalida', 'El archivo no es una foto JPG, PNG o WebP válida.');
     }
-    const { rows } = await pool.query<{ id: string }>(
-      'insert into fotos (usuario_id, tipo, datos) values ($1, $2, $3) returning id', [req.usuario.id, declarado, datos]);
-    return res.code(201).send({ id: rows[0]!.id });
+    const id = await transaccion(pool, async (c) => {
+      await c.query('select 1 from usuarios where id = $1 for no key update', [req.usuario.id]);
+      const { rows: [n] } = await c.query<{ sinUso: number; hora: number }>(
+        `select (select count(*) from fotos f where f.usuario_id = $1
+                   and not exists (select 1 from perros where foto_id = f.id)
+                   and not exists (select 1 from proveedores where foto_id = f.id)
+                   and not exists (select 1 from solicitudes where foto_final_id = f.id))::int as "sinUso",
+                (select count(*) from conexiones where usuario_id = $1 and metodo = 'POST' and ruta = '/api/fotos' and estado = 201
+                   and creada_en >= now() - interval '1 hour')::int as hora`, [req.usuario.id]);
+      if (n!.sinUso >= MAX_SIN_USO || n!.hora >= MAX_POR_HORA) {
+        throw new ErrorApi(429, 'demasiadas_fotos', 'Subiste muchas fotos en poco tiempo. Guarda el formulario con la última, o vuelve a probar más tarde.');
+      }
+      const { rows } = await c.query<{ id: string }>(
+        'insert into fotos (usuario_id, tipo, datos) values ($1, $2, $3) returning id', [req.usuario.id, declarado, datos]);
+      return rows[0]!.id;
+    });
+    return res.code(201).send({ id });
   });
 
   app.get<{ Params: { id: string } }>('/api/fotos/:id', async (req, res) => {

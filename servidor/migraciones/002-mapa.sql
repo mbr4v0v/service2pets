@@ -1,9 +1,8 @@
--- Etapa 2A: disponibilidad y posición del proveedor, direcciones del dueño y uso diario de Google.
--- Solo agrega: no cambia ni borra nada de la etapa 1.
+-- Disponibilidad y posición del proveedor, direcciones del dueño y uso diario de Google.
 
 alter table proveedores add column disponible boolean not null default false;
 
--- Una sola posición por proveedor, sin historial (T9). No se guarda la precisión.
+-- Una sola posición por proveedor, sin historial. No se guarda la precisión.
 create table proveedor_posiciones (
   proveedor_id uuid primary key references proveedores on delete cascade,
   lat double precision not null check (lat between -90 and 90),
@@ -18,7 +17,7 @@ create table direcciones (
   nombre text not null,
   texto text not null,
   detalle text,
-  -- Las coordenadas obtenidas de Google se borran a los 30 días (G4); el identificador del lugar se conserva.
+  -- Las coordenadas obtenidas de Google se borran a los 30 días; el identificador del lugar se conserva.
   lat double precision check (lat between -90 and 90),
   lng double precision check (lng between -180 and 180),
   origen text not null check (origen in ('google', 'gps', 'mapa')),

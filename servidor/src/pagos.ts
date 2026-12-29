@@ -1,4 +1,4 @@
-// Pago simulado (R6, R9, R10): costo de cancelar, creación y cierre del pago, y consultas de ganancias. Todo el dinero son pesos enteros.
+// Pago simulado: costo de cancelar, creación y cierre del pago, y consultas de ganancias. Todo el dinero son pesos enteros.
 import type { Consultable } from './bd.ts';
 
 /** Si el dueño cancela un agendado confirmado con menos de 12 horas de anticipación, se cobra el 50 %. Justo 12 horas es gratis. */

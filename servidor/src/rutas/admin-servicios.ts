@@ -8,7 +8,7 @@ import {
 } from '../solicitudes.ts';
 import { Validador, esId } from '../validar.ts';
 
-/** A3 y A4: servicios y reportes. Nunca devuelve coordenadas. Se registra dentro del plugin que ya exige administrador. */
+/** Servicios y reportes. Nunca devuelve coordenadas. Se registra dentro del plugin que ya exige administrador. */
 export function rutasAdminServicios(app: FastifyInstance, pool: pg.Pool): void {
   async function detalle(id: string) {
     const fila = await cargarSolicitud(pool, id);

@@ -6,7 +6,7 @@ import { Movimientos } from '../pagos.tsx';
 import { AVISO_SIMULADO, pesos } from '../textos.ts';
 import type { Ganancias } from '../tipos.ts';
 
-/** Ganancias del proveedor (C8): totales y movimientos. Todo simulado. */
+/** Ganancias del proveedor: totales y movimientos. Todo simulado. */
 export function GananciasProveedor() {
   const { usuario } = useApp();
   const carga = useDatos<Ganancias>('/proveedor/ganancias');

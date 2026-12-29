@@ -1,4 +1,4 @@
-// Calificaciones (R11, R12): nota pública de cada proveedor y orden de las búsquedas. Un solo lugar para ambas cosas.
+// Calificaciones: nota pública de cada proveedor y orden de las búsquedas. Un solo lugar para ambas cosas.
 import type { Consultable } from './bd.ts';
 
 /** Con menos de 3 calificaciones no se muestra promedio ("Nuevo"). */

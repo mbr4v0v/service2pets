@@ -1,4 +1,4 @@
--- Parte 3, pago simulado: pago de cada servicio (R9, R10), transferencias a proveedores (A5) y ganancias (C8).
+-- Pago simulado: pago de cada servicio, transferencias a proveedores y ganancias.
 -- Conserva todos los datos: solo agrega tablas y crea el pago de lo que ya existe. Todo el dinero es simulado, en pesos enteros.
 
 create table transferencias (

@@ -5,7 +5,7 @@ import { useSolicitudes } from './solicitudes.tsx';
 import { llegadaTexto } from './textos.ts';
 import type { SolicitudDueno } from './tipos.ts';
 
-/** El proveedor está en la puerta: el dueño lo recibe y recién ahí comienza el servicio (R14). */
+/** El proveedor está en la puerta: el dueño lo recibe y recién ahí comienza el servicio. */
 export function Recibir({ s }: { s: SolicitudDueno }) {
   const { recibidoEn } = useSolicitudes();
   const { enviando, error, ejecutar } = useAccion();
@@ -25,7 +25,7 @@ export function Recibir({ s }: { s: SolicitudDueno }) {
   );
 }
 
-/** En cualquier pantalla del cliente: por dónde viene el proveedor y, al llegar, el botón para recibirlo (R13). */
+/** En cualquier pantalla del cliente: por dónde viene el proveedor y, al llegar, el botón para recibirlo. */
 export function FranjaLlegada() {
   const { dueno } = useSolicitudes();
   const { pathname } = useLocation();

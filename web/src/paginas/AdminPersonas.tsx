@@ -8,7 +8,7 @@ import { Formulario, Texto } from '../formulario.tsx';
 import { fechaHoraChile } from '../textos.ts';
 import type { EntregaDatos, Persona } from '../tipos.ts';
 
-/** Buscar a una persona para entregarle o eliminar sus datos (A6). */
+/** Buscar a una persona para entregarle o eliminar sus datos. */
 export function AdminPersonas() {
   const [texto, setTexto] = useState('');
   const [personas, setPersonas] = useState<Persona[] | null>(null);

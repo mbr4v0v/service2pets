@@ -5,7 +5,7 @@ import { ErrorApi, noEncontrado } from '../errores.ts';
 import { TOTALES_VACIOS, movimientosProveedor, totalesProveedor } from '../pagos.ts';
 import { Validador, esId } from '../validar.ts';
 
-/** C8: ganancias del propio proveedor. Nunca incluye datos del dueño. */
+/** Ganancias del propio proveedor. Nunca incluye datos del dueño. */
 export function rutasGanancias(app: FastifyInstance, pool: pg.Pool): void {
   app.get('/api/proveedor/ganancias', async (req) => {
     const { rows } = await pool.query<{ id: string }>('select id from proveedores where usuario_id = $1', [req.usuario.id]);
@@ -16,7 +16,7 @@ export function rutasGanancias(app: FastifyInstance, pool: pg.Pool): void {
   });
 }
 
-/** A5: pagos simulados y transferencias. Se registra dentro del plugin que ya exige administrador. */
+/** Pagos simulados y transferencias. Se registra dentro del plugin que ya exige administrador. */
 export function rutasAdminPagos(app: FastifyInstance, pool: pg.Pool): void {
   app.get('/api/admin/pagos', async () => {
     const { rows: [resumen] } = await pool.query<Record<string, number>>(

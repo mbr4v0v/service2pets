@@ -16,5 +16,7 @@
 }
 
 https://{$HTTPS_HOST}, https://{$HTTPS_HOST}:8443 {
+	# El navegador recuerda por un año que aquí siempre se entra cifrado.
+	header Strict-Transport-Security max-age=31536000
 	reverse_proxy app:8080
 }

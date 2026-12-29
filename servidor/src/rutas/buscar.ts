@@ -45,7 +45,7 @@ export async function fichaPublica(bd: Consultable, id: string, condicion: strin
   };
 }
 
-/** M1, M2, M7, M9 y D5: búsqueda de proveedores y su ficha pública. */
+/** Búsqueda de proveedores y su ficha pública. */
 export function rutasBuscar(app: FastifyInstance, pool: pg.Pool): void {
   // POST y no GET: las coordenadas no deben quedar en la URL ni en los registros.
   app.post('/api/disponibles/buscar', async (req) => {

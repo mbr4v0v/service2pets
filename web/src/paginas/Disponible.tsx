@@ -18,7 +18,7 @@ export function AvisoHttps() {
   return (
     <p className="nota" role="note">
       Para compartir tu ubicación debes usar la dirección segura: <a href={direccionHttps()}>{direccionHttps()}</a>.
-      Si el navegador advierte del certificado, instala el de esta app (las instrucciones están en el README).
+      Si el navegador advierte del certificado, instala el de esta app (las instrucciones están en el manual de instalación local).
     </p>
   );
 }
@@ -40,7 +40,7 @@ export function PreguntaVolver() {
   );
 }
 
-/** Botón "Disponible" del proveedor aprobado (M4). */
+/** Botón "Disponible" del proveedor aprobado. */
 export function Disponible() {
   const { estado, cambiando, error, problema, ultimoEnvio, cambiar } = useCompartir();
   const activo = estado?.disponible === true;

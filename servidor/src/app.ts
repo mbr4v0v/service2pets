@@ -41,7 +41,7 @@ declare module 'fastify' {
 }
 
 const WEB = fileURLToPath(new URL('../../web/dist', import.meta.url));
-// Modo simulado: la política de la etapa 1.
+// Modo simulado: nada de otros sitios.
 const CSP = "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 /** Modo google: CSP estricta con nonce por respuesta, según la guía oficial de Maps JavaScript API. */

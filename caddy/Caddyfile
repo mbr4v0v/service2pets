@@ -1,5 +1,5 @@
 # HTTPS en la red local con la autoridad de certificación propia de Caddy (tls internal).
-# El certificado raíz público se instala en los celulares (ver README.md); su clave privada nunca sale del volumen.
+# El certificado raíz público se instala en los celulares (ver docs/manuales/instalacion-local.md); su clave privada nunca sale del volumen.
 {
 	admin off
 	# Si Caddy anota un error, no guarda la IP ni las cabeceras de quien se conecta.

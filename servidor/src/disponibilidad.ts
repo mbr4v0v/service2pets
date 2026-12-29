@@ -53,7 +53,7 @@ export async function leerDisponibilidad(bd: Consultable, usuarioId: string, aju
   return { disponible, visible: motivo === null, motivoNoVisible: motivo, posicionHaceSeg: p.lat === null ? null : p.haceSeg, servicioActivo: p.ocupado };
 }
 
-/** Guarda la última posición, sin historial (T9). El punto público, ya aproximado, solo cambia si el anterior tiene 120 s o más. */
+/** Guarda la última posición, sin historial. El punto público, ya aproximado, solo cambia si el anterior tiene 120 s o más. */
 export async function guardarPosicion(bd: Consultable, proveedorId: string, exacta: Punto): Promise<void> {
   const publica = aproximar(exacta);
   const vencida = `proveedor_posiciones.publicada_en <= now() - interval '${SEG_PUBLICA} seconds'`;
@@ -68,7 +68,7 @@ export async function guardarPosicion(bd: Consultable, proveedorId: string, exac
 }
 
 /**
- * Deja al proveedor no disponible y borra su posición (T9). En servicio ahora la posición se conserva:
+ * Deja al proveedor no disponible y borra su posición. En servicio ahora la posición se conserva:
  * sigue compartiéndose con ese dueño hasta terminar.
  */
 export async function apagarProveedor(bd: Consultable, proveedorId: string, incluirServicioActivo = false): Promise<void> {
@@ -84,7 +84,7 @@ export async function borrarPosicionSiLibre(bd: Consultable, proveedorId: string
        and ($2 or not exists (select 1 from solicitudes s where s.proveedor_id = p.id and ${sqlEnServicio('s')}))`, [proveedorId, siempre]);
 }
 
-/** Nombre que queda al eliminar los datos de una persona (A6). */
+/** Nombre que queda al eliminar los datos de una persona. */
 export const NOMBRE_ELIMINADO = 'Cuenta eliminada';
 
 /** Primer nombre e inicial de la segunda palabra: "María José Soto" es "María J.". */
@@ -148,7 +148,7 @@ export async function buscarProveedores(
       distanciaKm: redondearKm(km), ...publica, antigua: p.haceSeg > SEG_ANTIGUA,
     });
   }
-  // R12: nota pública y orden combinado de nota y cercanía.
+  // Nota pública y orden combinado de nota y cercanía.
   const notas = await cargarNotas(bd, visibles.map((v) => v.id));
   for (const v of visibles) Object.assign(v, notaDe(notas, v.id));
   return ordenarPorPuntaje(visibles, ajustes.radioKm);

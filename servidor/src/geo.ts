@@ -1,6 +1,6 @@
 export interface Punto { lat: number; lng: number }
 
-/** Tamaño de la celda fija de la posición aproximada (M7), unos 200 m. */
+/** Tamaño de la celda fija de la posición aproximada, unos 200 m. */
 const PASO_LAT = 0.0018;
 const PASO_LNG = 0.0021;
 const RADIO_TIERRA_KM = 6371;
@@ -8,7 +8,7 @@ const METROS_POR_GRADO = 111194.93;
 
 const rad = (grados: number) => (grados * Math.PI) / 180;
 
-/** Distancia en línea recta (Haversine). No consulta a Google (G1). */
+/** Distancia en línea recta (Haversine). No consulta a Google. */
 export function distanciaKm(a: Punto, b: Punto): number {
   const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2
     + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
@@ -29,5 +29,5 @@ export const desplazar = (p: Punto, norteM: number, esteM: number): Punto => ({
   lng: p.lng + esteM / (METROS_POR_GRADO * Math.cos(rad(p.lat))),
 });
 
-/** Minutos a pie (R13): línea recta con un 30 % de desvío, a 4,5 km/h. Aproximado y sin consultar a Google. */
+/** Minutos a pie: línea recta con un 30 % de desvío, a 4,5 km/h. Aproximado y sin consultar a Google. */
 export const minutosAPie = (km: number): number => Math.max(1, Math.ceil(((km * 1.3) / 4.5) * 60));

@@ -44,7 +44,7 @@ services:
       HTTPS_SERVICIO: https
       # Dirección del enlace que va en los correos.
       HTTPS_HOST: ${HTTPS_HOST:-localhost}
-      # Correo (T6). Con SMTP_HOST vacío no se envía nada.
+      # Correo. Con SMTP_HOST vacío no se envía nada.
       SMTP_HOST: ${SMTP_HOST-correo}
       SMTP_PUERTO: ${SMTP_PUERTO:-1025}
       SMTP_USUARIO: ${SMTP_USUARIO:-}
@@ -52,7 +52,7 @@ services:
       SMTP_TLS: ${SMTP_TLS:-}
       CORREO_REMITENTE: ${CORREO_REMITENTE:-Service2Pets <avisos@service2pets.local>}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080" # Sin cifrar: solo en este equipo. Desde otros se entra por HTTPS.
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     healthcheck:

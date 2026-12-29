@@ -1,4 +1,4 @@
-// T6: avisos por correo. Se anotan en la cola `correos` dentro de la transacción del cambio; `limpiar()` los envía.
+// Avisos por correo. Se anotan en la cola `correos` dentro de la transacción del cambio; `limpiar()` los envía.
 // El texto nunca lleva dirección, coordenadas, teléfonos, notas ni fotos.
 import { createTransport } from 'nodemailer';
 import type pg from 'pg';

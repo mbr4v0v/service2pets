@@ -21,7 +21,7 @@ const SIGUIENTE = {
 
 const rutaGoogle = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
-/** Lo primero que ve el proveedor con solicitudes: el mapa con cada una, y debajo sus tarjetas (M3). */
+/** Lo primero que ve el proveedor con solicitudes: el mapa con cada una, y debajo sus tarjetas. */
 export function ServiciosProveedor() {
   const { proveedor, recibidoEn } = useSolicitudes();
   const abiertas = useMemo(() => proveedor?.filter((s) => esAbierta(s.estado)) ?? [], [proveedor]);
@@ -300,7 +300,7 @@ function Terminar({ s, cerrar }: { s: SolicitudProveedor; cerrar: () => void }) 
   );
 }
 
-/** Siempre a la vista durante el servicio: contactos con enlace `tel:` y el aviso de emergencia (C7). */
+/** Siempre a la vista durante el servicio: contactos con enlace `tel:` y el aviso de emergencia. */
 function Emergencia({ s }: { s: SolicitudProveedor }) {
   const [abierto, setAbierto] = useState(false);
   const p = s.perro;
