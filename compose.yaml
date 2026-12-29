@@ -1,0 +1,103 @@
+name: service2pets
+
+# Los registros tienen un tope: al llenarse, se borra lo más antiguo.
+x-registros: &registros
+  driver: json-file
+  options: { max-size: 5m, max-file: "3" }
+
+services:
+  bd:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    logging: *registros
+    environment:
+      POSTGRES_USER: cuidado
+      POSTGRES_DB: cuidado_perros
+      POSTGRES_PASSWORD: ${BD_CONTRASENA:?Falta BD_CONTRASENA en .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - bd:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cuidado -d cuidado_perros"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    logging: *registros
+    init: true
+    depends_on:
+      bd:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PUERTO: "8080"
+      BD_HOST: bd
+      BD_CONTRASENA: ${BD_CONTRASENA:?Falta BD_CONTRASENA en .env}
+      GOOGLE_MAPS_CLAVE: ${GOOGLE_MAPS_CLAVE:-}
+      GOOGLE_MAPS_MAP_ID: ${GOOGLE_MAPS_MAP_ID:-}
+      GOOGLE_LIMITE_DIARIO: ${GOOGLE_LIMITE_DIARIO:-90}
+      # Solo se confía en X-Forwarded-Proto si la conexión viene de este servicio.
+      HTTPS_SERVICIO: https
+      # Dirección del enlace que va en los correos.
+      HTTPS_HOST: ${HTTPS_HOST:-localhost}
+      # Correo (T6). Con SMTP_HOST vacío no se envía nada.
+      SMTP_HOST: ${SMTP_HOST-correo}
+      SMTP_PUERTO: ${SMTP_PUERTO:-1025}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_CONTRASENA: ${SMTP_CONTRASENA:-}
+      SMTP_TLS: ${SMTP_TLS:-}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-Service2Pets <avisos@service2pets.local>}
+    ports:
+      - "8080:8080"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/salud"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+
+  # Buzón de prueba: recibe los correos y no los envía a internet. Sin volumen: se vacía al reiniciarse.
+  # Su página solo se publica por Caddy (HTTPS, puerto 8025), con usuario y contraseña.
+  correo:
+    image: axllent/mailpit:v1
+    restart: unless-stopped
+    logging: *registros
+    environment:
+      MP_MAX_MESSAGES: "500"
+      MP_UI_AUTH: "${CORREO_BUZON_USUARIO:?Falta CORREO_BUZON_USUARIO en .env}:${CORREO_BUZON_CONTRASENA:?Falta CORREO_BUZON_CONTRASENA en .env}"
+      MP_DISABLE_VERSION_CHECK: "true"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *registros
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      HTTPS_HOST: ${HTTPS_HOST:-localhost}
+    ports:
+      - "8443:8443"
+      - "8025:8025" # Buzón de prueba de correos.
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - https_datos:/data
+      - https_config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE] # El binario de Caddy lo declara como capacidad de archivo.
+    security_opt: ["no-new-privileges:true"]
+
+# Las fotos se guardan en la base, por lo que este volumen contiene todos los datos.
+volumes:
+  bd:
+  # Autoridad de certificación local de Caddy: contiene su clave privada, que no debe salir de aquí.
+  https_datos:
+  https_config:

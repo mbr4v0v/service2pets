@@ -1,0 +1,13 @@
+# Para un servidor abierto a internet. Se usa junto con compose.yaml: lo activa COMPOSE_FILE en .env (ver docs/manuales/).
+# Publica solo la app por HTTPS, con un certificado público, y deja cerrados la base, el puerto 8080 y el buzón de prueba.
+services:
+  app:
+    ports: !override
+      - "127.0.0.1:8080:8080"
+  https:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "8443:8443" # Los enlaces de los correos usan este puerto.
+    volumes:
+      - ./caddy/Caddyfile.nube:/etc/caddy/Caddyfile:ro

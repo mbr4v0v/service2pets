@@ -1,0 +1,32 @@
+# HTTPS en la red local con la autoridad de certificación propia de Caddy (tls internal).
+# El certificado raíz público se instala en los celulares (ver README.md); su clave privada nunca sale del volumen.
+{
+	admin off
+	# Si Caddy anota un error, no guarda la IP ni las cabeceras de quien se conecta.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				request>headers delete
+			}
+		}
+	}
+	auto_https disable_redirects
+	# Un navegador que entra por IP no envía el nombre (SNI), y dentro de Docker Caddy no ve esa IP como propia.
+	default_sni {$HTTPS_HOST}
+}
+
+https://{$HTTPS_HOST}:8443 {
+	tls internal
+	# Caddy conserva el Host y el Origin del navegador (con el puerto), y envía X-Forwarded-Proto.
+	reverse_proxy app:8080
+}
+
+# Buzón de prueba de correos (Mailpit). El usuario y la contraseña los pide el propio buzón.
+https://{$HTTPS_HOST}:8025 {
+	tls internal
+	reverse_proxy correo:8025
+}

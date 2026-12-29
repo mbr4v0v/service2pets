@@ -1,0 +1,18 @@
+# Claves y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+caddy-raiz.crt
+
+# Dependencias y resultados
+node_modules/
+dist/
+coverage/
+*.log
+
+# Datos: base local y fotos subidas
+datos/
+subidas/
+*.dump
